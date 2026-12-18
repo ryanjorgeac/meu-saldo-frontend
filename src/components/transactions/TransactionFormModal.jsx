@@ -52,13 +52,13 @@ function TransactionFormModal({ onClose, onSave, transaction = null, categories 
 
   return (
     <FormModal onClose={onClose}>
-      <div className="transaction-modal">
+      <form className="transaction-modal" onSubmit={handleSubmit}>
         <div className="transaction-modal-header">
           <h2>{isEditing ? 'Editar Transação' : 'Nova Transação'}</h2>
           <p>{isEditing ? 'Altere os dados da transação' : 'Preencha os dados para registrar uma nova transação'}</p>
         </div>
 
-        <form className="modal-body" onSubmit={handleSubmit}>
+        <div className="modal-body">
           <div className="transaction-form-group">
             <label htmlFor="description">Descrição</label>
             <input
@@ -123,19 +123,19 @@ function TransactionFormModal({ onClose, onSave, transaction = null, categories 
               ))}
             </select>
           </div>
+        </div>
 
-          <div className="transaction-modal-actions">
-            <div className="transaction-modal-actions-right">
-              <button type="button" className="btn btn-secondary" onClick={onClose}>
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn-primary">
-                {isEditing ? 'Salvar' : 'Criar'}
-              </button>
-            </div>
+        <div className="transaction-modal-actions">
+          <div className="transaction-modal-actions-right">
+            <button type="button" className="btn btn-secondary" onClick={onClose}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primary">
+              {isEditing ? 'Salvar' : 'Criar'}
+            </button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </FormModal>
   );
 }

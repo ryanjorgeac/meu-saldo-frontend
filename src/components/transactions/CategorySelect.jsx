@@ -11,6 +11,7 @@ function CategorySelect({
   return (
     <Select
       isMulti
+      aria-label={placeholder}
       value={selectedCategories}
       onChange={onChange}
       options={options}
@@ -18,6 +19,9 @@ function CategorySelect({
       classNamePrefix="category-select"
       className="category-select-container category-filter"
       hideSelectedOptions={false}
+      menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+      menuPosition="fixed"
+      styles={{ menuPortal: (base) => ({ ...base, zIndex: 1300 }) }}
     />
   );
 }

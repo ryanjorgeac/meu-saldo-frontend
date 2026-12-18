@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { FaPlus } from "react-icons/fa";
 import { endOfDay, format, isAfter, isBefore, parseISO, startOfDay } from "date-fns";
 import "./Transactions.css";
@@ -15,6 +15,7 @@ import { transactionService, categoryService, commitmentService } from "../../se
 import ptBR from "date-fns/locale/pt-BR";
 import { parseMoneyInputToCents, formatMoneyInput } from "../../utils/money";
 import { useTransactionsCache } from "../../context/TransactionsContext.jsx";
+import { BREAKPOINTS, useMediaQuery } from "../../hooks/useMediaQuery";
 
 const PAGE_SIZE = 10;
 const FETCH_PAGE_SIZE = 100;
@@ -30,18 +31,13 @@ function toRangeDate(value) {
 function Transactions() {
   const { transactionsCache, setTransactionsCache } = useTransactionsCache();
   const [categories, setCategories] = useState([]);
-  const [selectedCategories, setSelectCategories] = useState([])
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const isTabletUp = useMediaQuery(BREAKPOINTS.sm, true);
+  const isDesktopUp = useMediaQuery(BREAKPOINTS.lg, true);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [didHydrateCache, setDidHydrateCache] = useState(false);
-  const [pagination, setPagination] = useState({
-    total: 0,
-    page: 1,
-    limit: PAGE_SIZE,
-    totalPages: 1,
-    hasNextPage: false,
-    hasPreviousPage: false
-  });
 
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
@@ -51,6 +47,13 @@ function Transactions() {
     minValue: "",
     maxValue: "",
   });
+  const activeFiltersCount = [
+    selectedCategories.length > 0,
+    filters.startDate,
+    filters.endDate,
+    filters.minValue,
+    filters.maxValue,
+  ].filter(Boolean).length;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentTransaction, setCurrentTransaction] = useState(null);
@@ -62,10 +65,40 @@ function Transactions() {
   // Commitments state
   const [commitments, setCommitments] = useState([]);
   const [commitmentsLoading, setCommitmentsLoading] = useState(false);
+  const [isCommitmentsDrawerOpen, setIsCommitmentsDrawerOpen] = useState(false);
+  const commitmentsTriggerRef = useRef(null);
   const [isCommitmentModalOpen, setIsCommitmentModalOpen] = useState(false);
   const [editingCommitment, setEditingCommitment] = useState(null);
   const [commitmentToDelete, setCommitmentToDelete] = useState(null);
   const [loggingCommitmentId, setLoggingCommitmentId] = useState(null);
+  const showCommitmentsDrawer = !isDesktopUp && isCommitmentsDrawerOpen;
+  const hasCommitmentDialog = isCommitmentModalOpen || Boolean(commitmentToDelete);
+
+  useEffect(() => {
+    if (isDesktopUp) setIsCommitmentsDrawerOpen(false);
+  }, [isDesktopUp]);
+
+  useEffect(() => {
+    if (!showCommitmentsDrawer) return;
+    const trigger = commitmentsTriggerRef.current;
+    return () => trigger?.focus({ preventScroll: true });
+  }, [showCommitmentsDrawer]);
+
+  useEffect(() => {
+    // The form and confirmation manage their own scroll lock while above the drawer.
+    if (!showCommitmentsDrawer || hasCommitmentDialog) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setIsCommitmentsDrawerOpen(false);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showCommitmentsDrawer, hasCommitmentDialog]);
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -245,25 +278,26 @@ function Transactions() {
     });
   }, [filters.endDate, filters.maxValue, filters.minValue, filters.search, filters.startDate, selectedCategories, transactionsCache.items]);
 
-  useEffect(() => {
+  const pagination = useMemo(() => {
     const total = filteredTransactions.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const safePage = Math.min(currentPage, totalPages);
 
-    if (safePage !== currentPage) {
-      setCurrentPage(safePage);
-      return;
-    }
-
-    setPagination({
+    return {
       total,
       page: safePage,
       limit: PAGE_SIZE,
       totalPages,
       hasNextPage: safePage < totalPages,
       hasPreviousPage: safePage > 1,
-    });
+    };
   }, [currentPage, filteredTransactions.length]);
+
+  useEffect(() => {
+    if (pagination.page !== currentPage) {
+      setCurrentPage(pagination.page);
+    }
+  }, [currentPage, pagination.page]);
 
   const handleSort = (field) => {
     if (sortField === field) {
@@ -327,6 +361,18 @@ function Transactions() {
   const handleAmountFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: formatMoneyInput(value) }));
+    setCurrentPage(1);
+  };
+
+  const clearAdvancedFilters = () => {
+    setSelectedCategories([]);
+    setFilters((prev) => ({
+      ...prev,
+      startDate: "",
+      endDate: "",
+      minValue: "",
+      maxValue: "",
+    }));
     setCurrentPage(1);
   };
 
@@ -455,73 +501,114 @@ function Transactions() {
     }
   }, [fetchTransactions, setTransactionsCache]);
 
+  const sidebarProps = {
+    commitments,
+    loading: commitmentsLoading,
+    categories,
+    onAdd: () => { setEditingCommitment(null); setIsCommitmentModalOpen(true); },
+    onEdit: handleEditCommitment,
+    onDelete: handleDeleteCommitment,
+    onLog: handleLogCommitment,
+    loggingCommitmentId,
+  };
+
   return (
     <div className="transactions-page">
-      <div className="transactions-container">
+      <div className="transactions-container" inert={showCommitmentsDrawer}>
       <div className="transactions-header">
         <h1>Histórico de Transações</h1>
         <button className="new-transaction-btn" onClick={handleNewTransaction}>
-          <FaPlus style={{ width: "11px" }} /> Nova Transação
+          <FaPlus size="0.6875rem" /> Nova Transação
         </button>
+        {!isDesktopUp && (
+          <button
+            ref={commitmentsTriggerRef}
+            type="button"
+            className="commitments-drawer-trigger"
+            aria-haspopup="dialog"
+            onClick={() => setIsCommitmentsDrawerOpen(true)}
+          >
+            Compromissos Fixos{" "}
+            <span className="commitments-count-badge" data-testid="commitments-count-badge">
+              {commitments.length}
+            </span>
+          </button>
+        )}
       </div>
 
       <div className="transactions-filters">
-        <div className="transaction-filter-item">
-          <SearchInput
-            value={filters.search}
-            onChange={handleFilterChange}
-            name="search"
-          />
-        </div>
+        <SearchInput value={filters.search} onChange={handleFilterChange} />
+        {!isTabletUp && (
+          <button
+            type="button"
+            className="transactions-filters-toggle"
+            aria-expanded={isFiltersOpen}
+            onClick={() => setIsFiltersOpen((open) => !open)}
+          >
+            Filtros
+            {activeFiltersCount > 0 && (
+              <span className="transactions-filters-badge" data-testid="active-filters-badge">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
+        )}
 
-        <div className="transaction-filter-item transaction-filter-item--fixed">
-          <CategorySelect
-            selectedCategories={selectedCategories}
-            onChange={setSelectCategories}
-            options={categories}
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--fixed">
-          <DateInput
-            name="startDate"
-            value={filters.startDate}
-            onChange={handleFilterChange}
-            placeholder="Data início"
-            maxDate={filters.endDate || new Date().toISOString()}
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--fixed">
-          <DateInput
-            name="endDate"
-            value={filters.endDate}
-            onChange={handleFilterChange}
-            placeholder="Data fim"
-            minDate={filters.startDate || undefined}
-            maxDate={new Date().toISOString()}
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--amount">
-          <input
-            type="text"
-            name="minValue"
-            value={filters.minValue}
-            onChange={handleAmountFilterChange}
-            placeholder="Mín. R$"
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--amount">
-          <input
-            type="text"
-            name="maxValue"
-            value={filters.maxValue}
-            onChange={handleAmountFilterChange}
-            placeholder="Máx. R$"
-          />
-        </div>
+        {(isTabletUp || isFiltersOpen) && (
+          <div className="transactions-filters-panel">
+            <CategorySelect
+              selectedCategories={selectedCategories}
+              onChange={(selected) => {
+                setSelectedCategories(selected);
+                setCurrentPage(1);
+              }}
+              options={categories}
+            />
+            <div className="transactions-filter-pair">
+              <div>
+                <DateInput
+                  name="startDate"
+                  value={filters.startDate}
+                  onChange={handleFilterChange}
+                  placeholder="Data início"
+                  maxDate={filters.endDate}
+                />
+              </div>
+              <div>
+                <DateInput
+                  name="endDate"
+                  value={filters.endDate}
+                  onChange={handleFilterChange}
+                  placeholder="Data fim"
+                  minDate={filters.startDate}
+                />
+              </div>
+            </div>
+            <div className="transactions-filter-pair">
+              <input
+                type="text"
+                inputMode="numeric"
+                name="minValue"
+                value={filters.minValue}
+                onChange={handleAmountFilterChange}
+                placeholder="Mín. R$"
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                name="maxValue"
+                value={filters.maxValue}
+                onChange={handleAmountFilterChange}
+                placeholder="Máx. R$"
+              />
+            </div>
+            {!isTabletUp && activeFiltersCount > 0 && (
+              <button type="button" className="transactions-filters-clear" onClick={clearAdvancedFilters}>
+                Limpar filtros
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {error && <div className="error-message">{error}</div>}
@@ -581,25 +668,30 @@ function Transactions() {
           isDangerous={true}
         />
       )}
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
     </div>
 
-      <CommitmentsSidebar
-        commitments={commitments}
-        loading={commitmentsLoading}
-        categories={categories}
-        onAdd={() => { setEditingCommitment(null); setIsCommitmentModalOpen(true); }}
-        onEdit={handleEditCommitment}
-        onDelete={handleDeleteCommitment}
-        onLog={handleLogCommitment}
-        loggingCommitmentId={loggingCommitmentId}
-      />
+      {isDesktopUp && <CommitmentsSidebar {...sidebarProps} />}
+      {showCommitmentsDrawer && (
+        <div
+          className="commitments-drawer-overlay"
+          inert={hasCommitmentDialog}
+          onClick={() => setIsCommitmentsDrawerOpen(false)}
+        >
+          <div
+            className="commitments-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Compromissos Fixos"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CommitmentsSidebar
+              {...sidebarProps}
+              isDrawer
+              onClose={() => setIsCommitmentsDrawerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {isCommitmentModalOpen && (
         <CommitmentFormModal
@@ -619,6 +711,13 @@ function Transactions() {
           confirmText="Excluir"
           cancelText="Cancelar"
           isDangerous={true}
+        />
+      )}
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
         />
       )}
     </div>

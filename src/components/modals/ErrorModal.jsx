@@ -5,19 +5,26 @@ import './ErrorModal.css';
 
 const ErrorModal = ({ title, message, onClose }) => {
   useEffect(() => {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = 'auto';
-      };
-    }, []);
-  
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
   return (
-    <div className="error-modal-overlay">
-      <div className="error-modal-content" onClick={e => e.stopPropagation()}>
+    <div className="error-modal-overlay" onClick={onClose}>
+      <div
+        className="error-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={e => e.stopPropagation()}
+      >
         <div className="error-modal">
           <div className="error-modal-header">
             <div className="error-modal-header-content">
-              <AlertCircle fontSize="22" color="red" />
+              <AlertCircle size="1.375rem" color="red" />
               <h2>{title}</h2>
             </div>
             <CloseX onClick={onClose} />

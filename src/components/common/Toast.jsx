@@ -10,7 +10,7 @@ function Toast({ message, type = "success", onClose }) {
   return (
     <div className={`toast toast--${type}`} role="alert" aria-live="polite">
       <span className="toast__message">{message}</span>
-      <button className="toast__close" onClick={onClose} aria-label="Fechar notificação">
+      <button type="button" className="toast__close" onClick={onClose} aria-label="Fechar notificação">
         ×
       </button>
     </div>

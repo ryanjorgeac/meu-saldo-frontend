@@ -257,7 +257,7 @@ export default function Categories() {
             title="Simulador de Orçamento"
           >
             <span className="simulator-btn__icon">
-              <FaMoneyBillWave size={15} />
+              <FaMoneyBillWave size="1rem" />
             </span>
             <span className="simulator-btn__text">Simulador</span>
           </button>

@@ -1,23 +1,13 @@
-body, html {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-}
-
 #root {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
 }
 
 main {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   width: 100%;
-  box-sizing: border-box;
-}
-
-body {
-  color: #000000;
-  line-height: 1.6;
 }

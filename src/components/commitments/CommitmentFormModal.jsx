@@ -61,13 +61,13 @@ function CommitmentFormModal({ onClose, onSave, commitment = null, categories })
 
   return (
     <FormModal onClose={onClose}>
-      <div className="commitment-modal">
+      <form className="commitment-modal" onSubmit={handleSubmit}>
         <div className="commitment-modal-header">
           <h2>{isEditing ? 'Editar Compromisso' : 'Novo Compromisso Fixo'}</h2>
           <p>{isEditing ? 'Altere os dados do compromisso' : 'Preencha os dados para registrar um novo compromisso fixo'}</p>
         </div>
 
-        <form className="modal-body" onSubmit={handleSubmit}>
+        <div className="modal-body">
           <div className="commitment-form-group">
             <label htmlFor="description">Descrição</label>
             <input
@@ -83,18 +83,20 @@ function CommitmentFormModal({ onClose, onSave, commitment = null, categories })
           </div>
 
           <div className="commitment-form-group">
-            <label>Tipo</label>
-            <div className="type-toggle">
+            <span id="commitment-type">Tipo</span>
+            <div className="commitment-type-toggle" role="group" aria-labelledby="commitment-type">
               <button
                 type="button"
-                className={`type-option ${form.type === 'EXPENSE' ? 'type-option--expense' : ''}`}
+                className="commitment-type-expense"
+                aria-pressed={form.type === 'EXPENSE'}
                 onClick={() => setForm((prev) => ({ ...prev, type: 'EXPENSE' }))}
               >
                 Despesa
               </button>
               <button
                 type="button"
-                className={`type-option ${form.type === 'INCOME' ? 'type-option--income' : ''}`}
+                className="commitment-type-income"
+                aria-pressed={form.type === 'INCOME'}
                 onClick={() => setForm((prev) => ({ ...prev, type: 'INCOME' }))}
               >
                 Receita
@@ -103,9 +105,11 @@ function CommitmentFormModal({ onClose, onSave, commitment = null, categories })
           </div>
 
           <div className="commitment-form-group">
-            <label>Valor (R$)</label>
+            <label htmlFor="commitment-amount">Valor (R$)</label>
             <input
+              id="commitment-amount"
               type="text"
+              inputMode="numeric"
               name="amountInput"
               value={form.amountInput}
               onChange={handleAmountChange}
@@ -123,8 +127,9 @@ function CommitmentFormModal({ onClose, onSave, commitment = null, categories })
           </div>
 
           <div className="commitment-form-group">
-            <label>Data de Referência</label>
+            <label htmlFor="commitment-date">Data de Referência</label>
             <DateInput
+              id="commitment-date"
               name="date"
               value={form.date}
               onChange={handleChange}
@@ -140,17 +145,17 @@ function CommitmentFormModal({ onClose, onSave, commitment = null, categories })
               ))}
             </select>
           </div>
+        </div>
 
-          <div className="commitment-modal-actions">
-            <button type="button" className="btn btn-secondary" onClick={onClose}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn btn-primary">
-              {isEditing ? 'Salvar' : 'Criar'}
-            </button>
-          </div>
-        </form>
-      </div>
+        <div className="commitment-modal-actions">
+          <button type="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button type="submit">
+            {isEditing ? 'Salvar' : 'Criar'}
+          </button>
+        </div>
+      </form>
     </FormModal>
   );
 }

@@ -17,6 +17,9 @@ vi.mock('react-router-dom', async () => {
 vi.mock('../services/authService', () => ({
   default: {
     register: vi.fn()
+  },
+  authService: {
+    register: vi.fn()
   }
 }))
 

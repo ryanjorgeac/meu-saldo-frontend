@@ -6,6 +6,7 @@ const CloseX = ({ onClick }) => {
   return (
     <button
       className="close-x-button"
+      aria-label="Fechar"
       onClick={onClick}
       type="button"
     >

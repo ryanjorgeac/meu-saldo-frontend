@@ -1,12 +1,20 @@
+.commitment-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0;
+}
+
 .commitment-modal-header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  flex-shrink: 0;
 }
 
 .commitment-modal-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 20px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
   font-weight: 600;
   color: #1a1a1a;
 }
@@ -14,64 +22,84 @@
 .commitment-modal-header p {
   color: #666;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
+}
+
+.commitment-modal .modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: var(--space-4);
 }
 
 .commitment-form-group {
-  padding-top: 5px;
-  padding-bottom: 10px;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-3);
 }
 
-.commitment-form-group label {
+.commitment-form-group label,
+.commitment-form-group > span {
   display: block;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--gray-800);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-2);
 }
 
 .commitment-form-group input,
-.commitment-form-group select {
+.commitment-form-group > select,
+.commitment-type-toggle button,
+.commitment-modal-actions button {
+  min-width: var(--touch-target-min, 2.75rem);
+  min-height: var(--touch-target-min, 2.75rem);
+}
+
+.commitment-form-group input,
+.commitment-form-group > select {
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-3);
   border: 1px solid var(--gray-300);
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
   color: var(--gray-800);
   box-sizing: border-box;
   font-family: inherit;
 }
 
+.commitment-form-group .date-input {
+  padding-right: var(--touch-target-min, 2.75rem);
+}
+
 .commitment-form-group input:focus,
-.commitment-form-group select:focus {
-  outline: none;
-  border-color: var(--lima-400, #6dd265);
+.commitment-form-group > select:focus {
+  border-color: var(--lima-700);
 }
 
-.type-toggle {
-  display: flex;
-  gap: 8px;
+.commitment-type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
 }
 
-.type-option {
-  flex: 1;
-  padding: 8px;
+.commitment-type-toggle button {
+  padding: var(--space-2);
   border: 1px solid #ddd;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #f9f9f9;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.type-option--expense {
+.commitment-type-expense[aria-pressed="true"] {
   background: #ffebee;
   border-color: #ef9a9a;
   color: #c62828;
 }
 
-.type-option--income {
+.commitment-type-income[aria-pressed="true"] {
   background: #e8f5e9;
   border-color: #a5d6a7;
   color: #2e7d32;
@@ -79,7 +107,45 @@
 
 .commitment-modal-actions {
   display: flex;
+  flex-shrink: 0;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 8px;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.commitment-modal-actions button {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.commitment-modal-actions button[type="submit"] {
+  background-color: #4caf50;
+  border: none;
+  color: white;
+}
+
+.commitment-modal-actions button[type="button"] {
+  background-color: transparent;
+  border: 1px solid #e0e0e0;
+  color: #666;
+}
+
+@media (min-width: 40rem) {
+  .modal-content:has(> .commitment-modal) {
+    max-height: min(45rem, 90dvh);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .commitment-modal-actions button[type="submit"]:hover {
+    background-color: #45a049;
+  }
+
+  .commitment-modal-actions button[type="button"]:hover {
+    background-color: #f8f9fa;
+    border-color: #ccc;
+  }
 }

@@ -1,5 +1,5 @@
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import "./Header.css";
 import DropDown from "../profileMenu/DropDown";
 import logo from "../../assets/logo.svg";
@@ -9,22 +9,36 @@ function Header() {
   const activeIndicatorRef = useRef(null);
   const navContainerRef = useRef(null);
 
-  useEffect(() => {
-    if (navContainerRef.current && activeIndicatorRef.current) {
-      const activeLink = navContainerRef.current.querySelector('.active');
-      
-      if (activeLink) {
-        const navRect = navContainerRef.current.getBoundingClientRect();
-        const activeLinkRect = activeLink.getBoundingClientRect();
+  const updateIndicator = useCallback(() => {
+    const nav = navContainerRef.current;
+    const indicator = activeIndicatorRef.current;
+    if (!nav || !indicator) return;
 
-        const leftPosition = activeLinkRect.left - navRect.left;
-
-        activeIndicatorRef.current.style.left = `${leftPosition}px`;
-        activeIndicatorRef.current.style.width = `${activeLinkRect.width}px`;
-        activeIndicatorRef.current.style.opacity = '1';
-      }
+    const activeLink = nav.querySelector(".active");
+    if (!activeLink) {
+      indicator.style.opacity = "0";
+      return;
     }
-  }, [location]);
+
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    indicator.style.left = `${linkRect.left - navRect.left}px`;
+    indicator.style.width = `${linkRect.width}px`;
+    indicator.style.opacity = "1";
+  }, []);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [location, updateIndicator]);
+
+  useEffect(() => {
+    const nav = navContainerRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [updateIndicator]);
 
   return (
     <header className="header">
@@ -49,9 +63,8 @@ function Header() {
         </div>
 
         <div className="profile-container">
-         <DropDown/>         
+          <DropDown />
         </div>
-
       </div>
     </header>
   );

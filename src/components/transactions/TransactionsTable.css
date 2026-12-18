@@ -1,6 +1,75 @@
 .transactions-table-container {
   overflow-x: auto;
-  border-radius: 20px;
+  border-radius: 1.25rem;
+}
+
+.transactions-mobile-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.transactions-mobile-sort__select,
+.transactions-mobile-sort__dir {
+  min-height: var(--touch-target-min, 2.75rem);
+  min-width: var(--touch-target-min, 2.75rem);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 0.75rem;
+  background-color: white;
+  color: var(--gray-800);
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+.transactions-mobile-sort__select {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.transactions-mobile-sort__dir {
+  flex: 0 0 auto;
+}
+
+.transactions-cards-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.transaction-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem;
+  background-color: white;
+  border: 1px solid #eee;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.transaction-card__summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.transaction-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  color: #6c757d;
+  font-size: 0.8125rem;
 }
 
 .transactions-table {
@@ -10,7 +79,7 @@
 
 .transactions-table th {
   text-align: left;
-  padding: 12px 16px;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid #eee;
   color: #666;
   font-weight: 600;
@@ -18,7 +87,7 @@
 }
 
 .transactions-table td {
-  padding: 5px 16px;
+  padding: 0.3125rem 1rem;
   border-bottom: 1px solid #eee;
 }
 
@@ -29,17 +98,13 @@
 .sortable-header {
   cursor: pointer;
   user-select: none;
-}
-
-.sortable-header:hover {
-  color: var(--gray-700);
-  background-color: var(--gray-300);
+  min-height: var(--touch-target-min, 2.75rem);
 }
 
 .header-content {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
 }
 
 .sort-arrows {
@@ -61,21 +126,22 @@
 
 .actions-header {
   text-align: right;
-  width: 60px;
+  width: 3.75rem;
 }
 
 .transaction-description {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
+  min-width: 0;
 }
 
 .transaction-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -93,6 +159,7 @@
 .transaction-desc-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .transaction-title {
@@ -108,25 +175,30 @@
 .expense-value {
   color: #e53935;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .income-value {
   color: #43a047;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .transaction-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 0.25rem;
+  flex-shrink: 0;
 }
 
 .transaction-action-btn {
   background: none;
   border: none;
-  border-radius: 6px;
-  padding: 5px 6px;
+  border-radius: 0.375rem;
+  min-width: var(--touch-target-min, 2.75rem);
+  min-height: var(--touch-target-min, 2.75rem);
+  padding: 0.5rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -135,11 +207,32 @@
   transition: color 0.15s, background 0.15s;
 }
 
-.transaction-action-btn--edit:hover   { color: #1565c0; background: #e3f2fd; }
-.transaction-action-btn--delete:hover { color: #e53935; background: #ffebee; }
-
 .no-transactions {
   text-align: center;
   color: #666;
   padding: 2rem;
+}
+
+@media (min-width: 40rem) {
+  .transaction-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sortable-header:hover {
+    color: var(--gray-700);
+    background-color: var(--gray-300);
+  }
+
+  .transaction-action-btn--edit:hover {
+    color: #1565c0;
+    background: #e3f2fd;
+  }
+
+  .transaction-action-btn--delete:hover {
+    color: #e53935;
+    background: #ffebee;
+  }
 }

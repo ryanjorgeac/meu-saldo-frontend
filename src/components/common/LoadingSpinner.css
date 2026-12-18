@@ -16,36 +16,36 @@
 }
 
 .spinner-circle {
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #12B76A;
+  border: 0.1875rem solid #f3f3f3;
+  border-top: 0.1875rem solid #12B76A;
   animation: spin 1s linear infinite;
 }
 
 .spinner-small .spinner-circle {
-  width: 24px;
-  height: 24px;
-  border-width: 2px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 0.125rem;
 }
 
 .spinner-medium .spinner-circle {
-  width: 40px;
-  height: 40px;
-  border-width: 3px;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-width: 0.1875rem;
 }
 
 .spinner-large .spinner-circle {
-  width: 64px;
-  height: 64px;
-  border-width: 4px;
+  width: 4rem;
+  height: 4rem;
+  border-width: 0.25rem;
 }
 
 .spinner-text {
-  margin-top: 16px;
+  margin-top: 1rem;
   color: #555;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 @keyframes spin {
