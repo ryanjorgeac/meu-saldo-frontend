@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { TransactionsProvider } from '../context/TransactionsContext'
 import Transactions from '../pages/transactions/Transactions'
 import Categories from '../pages/categories/Categories'
 import CategoryCard from '../components/categories/CategoryCard'
@@ -32,6 +33,13 @@ vi.mock('../services', () => ({
     createTransaction: serviceMocks.mockCreateTransaction,
     updateTransaction: serviceMocks.mockUpdateTransaction,
     deleteTransaction: serviceMocks.mockDeleteTransaction,
+  },
+  commitmentService: {
+    getCommitments: vi.fn().mockResolvedValue([]),
+    createCommitment: vi.fn(),
+    updateCommitment: vi.fn(),
+    deleteCommitment: vi.fn(),
+    logCommitment: vi.fn(),
   },
 }))
 
@@ -102,18 +110,24 @@ describe('Frontend integration contract', () => {
   it('submits new transactions with amountCents and without decimal amount', async () => {
     const user = userEvent.setup()
 
-    render(<Transactions />)
+    render(
+      <TransactionsProvider>
+        <Transactions />
+      </TransactionsProvider>
+    )
 
     await screen.findByRole('button', { name: /nova transação/i })
     await user.click(screen.getByRole('button', { name: /nova transação/i }))
 
-    await user.type(screen.getByPlaceholderText('Descrição da transação'), 'Aluguel')
+    await user.type(screen.getByPlaceholderText('Ex: Almoço no restaurante'), 'Aluguel')
     await user.type(screen.getByPlaceholderText('0,00'), '45025')
-    await user.type(screen.getByPlaceholderText('DD/MM/AAAA'), '18062026')
+    const newDateInput = screen.getByPlaceholderText('Selecionar data')
+    await user.clear(newDateInput)
+    await user.type(newDateInput, '18/06/2026')
 
     const categorySelect = document.querySelector('.transaction-modal select[name="category"]')
     await user.selectOptions(categorySelect, 'cat-1')
-    await user.click(screen.getByRole('button', { name: /salvar/i }))
+    await user.click(screen.getByRole('button', { name: /^criar$/i }))
 
     await waitFor(() => expect(serviceMocks.mockCreateTransaction).toHaveBeenCalledTimes(1))
 
@@ -146,21 +160,24 @@ describe('Frontend integration contract', () => {
       total: 1,
     })
 
-    const { container } = render(<Transactions />)
+    render(
+      <TransactionsProvider>
+        <Transactions />
+      </TransactionsProvider>
+    )
 
     await screen.findByText('Mercado')
-    const editButton = container.querySelector('.edit-button')
-    await user.click(editButton)
+    await user.click(screen.getByRole('button', { name: /editar transação/i }))
 
-    const descriptionInput = screen.getByPlaceholderText('Descrição da transação')
+    const descriptionInput = screen.getByPlaceholderText('Ex: Almoço no restaurante')
     await user.clear(descriptionInput)
     await user.type(descriptionInput, 'Mercado ajustado')
 
-    const dateInput = screen.getByDisplayValue('18 de junho de 2026')
+    const dateInput = screen.getByDisplayValue('18/06/2026')
     await user.clear(dateInput)
-    await user.type(dateInput, '19062026')
+    await user.type(dateInput, '19/06/2026')
 
-    await user.click(screen.getByRole('button', { name: /salvar/i }))
+    await user.click(screen.getByRole('button', { name: /^salvar$/i }))
 
     await waitFor(() => expect(serviceMocks.mockUpdateTransaction).toHaveBeenCalledTimes(1))
 
@@ -178,7 +195,11 @@ describe('Frontend integration contract', () => {
   it('submits new categories with cent-based budgetAmount and nullable visuals', async () => {
     const user = userEvent.setup()
 
-    render(<Categories />)
+    render(
+      <TransactionsProvider>
+        <Categories />
+      </TransactionsProvider>
+    )
 
     await screen.findByRole('button', { name: /nova categoria/i })
     await user.click(screen.getByRole('button', { name: /nova categoria/i }))
