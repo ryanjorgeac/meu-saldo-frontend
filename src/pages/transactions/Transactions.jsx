@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { FaPlus } from "react-icons/fa";
 import { endOfDay, format, isAfter, isBefore, parseISO, startOfDay } from "date-fns";
 import "./Transactions.css";
@@ -33,6 +33,7 @@ function Transactions() {
   const [categories, setCategories] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const isTabletUp = useMediaQuery(BREAKPOINTS.sm, true);
+  const isDesktopUp = useMediaQuery(BREAKPOINTS.lg, true);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -72,10 +73,40 @@ function Transactions() {
   // Commitments state
   const [commitments, setCommitments] = useState([]);
   const [commitmentsLoading, setCommitmentsLoading] = useState(false);
+  const [isCommitmentsDrawerOpen, setIsCommitmentsDrawerOpen] = useState(false);
+  const commitmentsTriggerRef = useRef(null);
   const [isCommitmentModalOpen, setIsCommitmentModalOpen] = useState(false);
   const [editingCommitment, setEditingCommitment] = useState(null);
   const [commitmentToDelete, setCommitmentToDelete] = useState(null);
   const [loggingCommitmentId, setLoggingCommitmentId] = useState(null);
+  const showCommitmentsDrawer = !isDesktopUp && isCommitmentsDrawerOpen;
+  const hasCommitmentDialog = isCommitmentModalOpen || Boolean(commitmentToDelete);
+
+  useEffect(() => {
+    if (isDesktopUp) setIsCommitmentsDrawerOpen(false);
+  }, [isDesktopUp]);
+
+  useEffect(() => {
+    if (!showCommitmentsDrawer) return;
+    const trigger = commitmentsTriggerRef.current;
+    return () => trigger?.focus({ preventScroll: true });
+  }, [showCommitmentsDrawer]);
+
+  useEffect(() => {
+    // The form and confirmation manage their own scroll lock while above the drawer.
+    if (!showCommitmentsDrawer || hasCommitmentDialog) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setIsCommitmentsDrawerOpen(false);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showCommitmentsDrawer, hasCommitmentDialog]);
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -467,7 +498,6 @@ function Transactions() {
     setLoggingCommitmentId(id);
     try {
       await commitmentService.logCommitment(id);
-      setTransactionsCache({ items: [], fetchedAt: null });
       await fetchTransactions({ force: true });
       setToast({ message: 'Transação lançada com sucesso!', type: 'success' });
     } catch (err) {
@@ -475,16 +505,41 @@ function Transactions() {
     } finally {
       setLoggingCommitmentId(null);
     }
-  }, [fetchTransactions, setTransactionsCache]);
+  }, [fetchTransactions]);
+
+  const sidebarProps = {
+    commitments,
+    loading: commitmentsLoading,
+    categories,
+    onAdd: () => { setEditingCommitment(null); setIsCommitmentModalOpen(true); },
+    onEdit: handleEditCommitment,
+    onDelete: handleDeleteCommitment,
+    onLog: handleLogCommitment,
+    loggingCommitmentId,
+  };
 
   return (
     <div className="transactions-page">
-      <div className="transactions-container">
+      <div className="transactions-container" inert={showCommitmentsDrawer}>
       <div className="transactions-header">
         <h1>Histórico de Transações</h1>
         <button className="new-transaction-btn" onClick={handleNewTransaction}>
           <FaPlus size="0.6875rem" /> Nova Transação
         </button>
+        {!isDesktopUp && (
+          <button
+            ref={commitmentsTriggerRef}
+            type="button"
+            className="commitments-drawer-trigger"
+            aria-haspopup="dialog"
+            onClick={() => setIsCommitmentsDrawerOpen(true)}
+          >
+            Compromissos Fixos{" "}
+            <span className="commitments-count-badge" data-testid="commitments-count-badge">
+              {commitments.length}
+            </span>
+          </button>
+        )}
       </div>
 
       <div className="transactions-filters">
@@ -619,25 +674,30 @@ function Transactions() {
           isDangerous={true}
         />
       )}
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
     </div>
 
-      <CommitmentsSidebar
-        commitments={commitments}
-        loading={commitmentsLoading}
-        categories={categories}
-        onAdd={() => { setEditingCommitment(null); setIsCommitmentModalOpen(true); }}
-        onEdit={handleEditCommitment}
-        onDelete={handleDeleteCommitment}
-        onLog={handleLogCommitment}
-        loggingCommitmentId={loggingCommitmentId}
-      />
+      {isDesktopUp && <CommitmentsSidebar {...sidebarProps} />}
+      {showCommitmentsDrawer && (
+        <div
+          className="commitments-drawer-overlay"
+          inert={hasCommitmentDialog}
+          onClick={() => setIsCommitmentsDrawerOpen(false)}
+        >
+          <div
+            className="commitments-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Compromissos Fixos"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CommitmentsSidebar
+              {...sidebarProps}
+              isDrawer
+              onClose={() => setIsCommitmentsDrawerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {isCommitmentModalOpen && (
         <CommitmentFormModal
@@ -657,6 +717,13 @@ function Transactions() {
           confirmText="Excluir"
           cancelText="Cancelar"
           isDangerous={true}
+        />
+      )}
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
         />
       )}
     </div>
