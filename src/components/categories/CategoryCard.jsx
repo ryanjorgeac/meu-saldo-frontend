@@ -30,7 +30,7 @@ const CategoryCard = ({
   const spent = parseCurrency(spentAmount);
   const categoryStyle = resolveCategoryStyle({ color, icon });
 
-  const progressPercentage = budget > 0 ? Math.min((spent / budget) * 100, 100) : 0;
+  const progressPercentage = budget > 0 ? Math.max(0, Math.min((spent / budget) * 100, 100)) : 0;
 
   const getProgressBarClass = () => {
     if (progressPercentage < 65) return 'category-card__progress-bar--safe';
@@ -65,16 +65,17 @@ const CategoryCard = ({
       <div className="category-card__identification" style={{ '--category-color': categoryStyle.color }}>
         <div className="category-card__header">
           <div className="category-card__icon">
-            <Icon fontSize="22" color="rgba(0, 0, 0, 0.6)" icon={categoryStyle.icon} />
+            <Icon fontSize="1.375rem" color="rgba(0, 0, 0, 0.6)" icon={categoryStyle.icon} />
           </div>
           <div className="category-card__actions">
             <button 
               className={`category-card__action-btn ${isDefault ? 'category-card__action-btn--disabled' : ''}`}
               onClick={handleEdit}
+              aria-label={`Editar categoria ${name}`}
               title={isDefault ? "Categorias padrão não podem ser editadas" : "Editar categoria"}
               disabled={isDefault}
             >
-              <EditIcon fontSize="20" />
+              <EditIcon fontSize="1.25rem" />
             </button>
             {!isDefault && (
               <>
@@ -82,16 +83,18 @@ const CategoryCard = ({
                   className={`category-card__action-btn category-card__action-btn--refill ${isRefilling ? 'category-card__action-btn--loading' : ''}`}
                   onClick={handleRefill}
                   disabled={isRefilling}
+                  aria-label={`${isRefilling ? 'Reabastecendo' : 'Reabastecer'} categoria ${name}`}
                   title={isRefilling ? 'Reabastecendo...' : 'Reabastecer categoria'}
                 >
-                  <FaCoins fontSize="20" />
+                  <FaCoins fontSize="1.25rem" />
                 </button>
                 <button 
                   className="category-card__action-btn category-card__action-btn--delete"
                   onClick={handleDelete}
+                  aria-label={`Excluir categoria ${name}`}
                   title="Excluir categoria"
                 >
-                  <TrashIcon fontSize="20" />
+                  <TrashIcon fontSize="1.25rem" />
                 </button>
               </>
             )}
@@ -103,7 +106,7 @@ const CategoryCard = ({
             {name}
             {isDefault && (
               <span className="category-card__badge">
-                <FaLock size={10} />
+                <FaLock size="0.625rem" />
                 Padrão
               </span>
             )}
@@ -120,7 +123,14 @@ const CategoryCard = ({
           <span className="category-card__budget-amount">R${budgetAmount}</span>
         </div>
         
-        <div className="category-card__progress">
+        <div
+          className="category-card__progress"
+          role="progressbar"
+          aria-label={`Orçamento gasto em ${name}`}
+          aria-valuenow={Math.round(progressPercentage)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <div 
             className={`category-card__progress-bar ${getProgressBarClass()}`}
             style={{ width: `${progressPercentage}%` }}

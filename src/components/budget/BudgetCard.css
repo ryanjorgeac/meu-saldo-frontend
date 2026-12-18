@@ -1,17 +1,25 @@
 .budget-card {
   background: var(--gray-50);
-  border-radius: 20px;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 1.25rem;
+  padding: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.1);
   border: 1px solid #e5e7eb;
-  transition: all 0.1s ease-in-out;
+  border-left: 0.375rem solid #6b7280;
   display: flex;
   flex-direction: column;
 }
 
-.budget-card:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .budget-card {
+    transition: box-shadow 0.1s ease-in-out, transform 0.1s ease-in-out;
+  }
+
+  .budget-card:hover {
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+    transform: translateY(-0.0625rem);
+  }
 }
 
 .budget-card__header {
@@ -19,22 +27,17 @@
 }
 
 .budget-card__title {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #6b7280;
   margin: 0;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.budget-card__content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  letter-spacing: 0.03125rem;
 }
 
 .budget-card__amount {
-  font-size: 2rem;
+  display: block;
+  font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
@@ -44,16 +47,12 @@
   color: #252B37;
 }
 
-.budget-card--default {
-  border-left: 6px solid #6b7280;
-}
-
 .budget-card--spent .budget-card__amount {
   color: #ef4444;
 }
 
 .budget-card--spent {
-  border-left: 6px solid #ef4444;
+  border-left-color: #ef4444;
 }
 
 .budget-card--remaining .budget-card__amount {
@@ -61,20 +60,19 @@
 }
 
 .budget-card--remaining {
-  border-left: 6px solid var(--lima-400);
+  border-left-color: var(--lima-400);
 }
 
 .budget-card__subtitle {
   font-size: 0.8rem;
   color: #9ca3af;
-  margin: 0rem 0 0 0;
+  margin: 0;
   font-weight: 500;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 40rem) {
   .budget-card {
     padding: 1rem;
-    min-height: 100px;
   }
 
   .budget-card__amount {
@@ -82,12 +80,12 @@
   }
 
   .budget-card__title {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
 }
 
-@media (max-width: 480px) {
+@media (min-width: 64rem) {
   .budget-card__amount {
-    font-size: 1.25rem;
+    font-size: 2rem;
   }
 }
