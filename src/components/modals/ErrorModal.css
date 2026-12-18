@@ -1,9 +1,6 @@
 .error-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
@@ -13,21 +10,13 @@
 
 .error-modal-content {
   background-color: white;
-  padding: 24px;
-  border-radius: 8px;
-  width: 20%;
-  max-width: 30rem;
-  max-height: 45rem;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  width: min(92dvw, 28rem);
+  max-width: 28rem;
+  max-height: min(92dvh, 45rem);
   overflow-y: auto;
-  position: relative;
-}
-
-.error-modal {
-  background: white;
-  border-radius: 12px;
-  width: 100%;
-  max-width: 450px;
-  padding: 0;
+  overflow-wrap: anywhere;
 }
 
 .error-modal-header {
@@ -35,7 +24,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 1rem;
   padding-bottom: 1.2rem;
   border-bottom: 1px solid #f0f0f0;
 }
@@ -48,39 +37,25 @@
 
 .error-modal-header h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
-.error-modal-close-btn {
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-  color: #999;
-  transition: color 0.2s;
-}
-
-.error-modal-icon {
-  font-size: 48px;
-  line-height: 1;
-}
-
 .error-modal-body {
-  padding: 24px 0px 24px 0px;
+  padding: 1.5rem 0;
   border-bottom: 1px solid #f0f0f0;
 }
 
 .error-modal-body p {
-  margin: 0px 0px 10px 0px;
-  font-size: 16px;
+  margin: 0 0 0.625rem;
+  font-size: 1rem;
   line-height: 1.5;
   color: #333;
   text-align: left;
 }
 
 .error-modal-footer {
-  padding-top: 20px;
+  padding-top: 1.25rem;
   display: flex;
   justify-content: flex-end;
 }
@@ -88,20 +63,19 @@
 .error-modal-close-button {
   background: var(--red-600);
   color: white;
-  min-width: 80px;
-  padding: 10px 18px;
-  font-size: 16px;
+  min-width: 5rem;
+  min-height: var(--touch-target-min, 2.75rem);
+  padding: 0.625rem 1.125rem;
+  font-size: 1rem;
   font-weight: 500;
   border: none;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   cursor: pointer;
   transition: all 0.2s;
 }
 
-.error-modal-close-button:hover {
-  background: var(--red-700);
-}
-
-.error-modal-footer .btn-primary:active {
-  transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+  .error-modal-close-button:hover {
+    background: var(--red-700);
+  }
 }
