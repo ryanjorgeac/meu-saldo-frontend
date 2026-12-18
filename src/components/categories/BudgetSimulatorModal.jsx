@@ -48,8 +48,9 @@ function BudgetSimulatorModal({ onClose, onSave }) {
   const isOver = totalCents > incomeCents && incomeCents > 0;
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = 'auto'; };
+    return () => { document.body.style.overflow = previousOverflow; };
   }, []);
 
   useEffect(() => {
@@ -84,7 +85,20 @@ function BudgetSimulatorModal({ onClose, onSave }) {
       const el = pickerRefs.current[`${rowId}-${type}`];
       const rect = el?.getBoundingClientRect();
       if (!rect) return null;
-      return { rowId, type, top: rect.bottom + 6, left: rect.left };
+
+      const dropdownWidth = type === 'color' ? 140 : 180;
+      const dropdownHeight = 180;
+      const margin = 8;
+      const left = Math.max(
+        margin,
+        Math.min(rect.left, window.innerWidth - dropdownWidth - margin)
+      );
+      const top = Math.max(
+        margin,
+        Math.min(rect.bottom + 6, window.innerHeight - dropdownHeight - margin)
+      );
+
+      return { rowId, type, top, left };
     });
   };
 
@@ -113,7 +127,12 @@ function BudgetSimulatorModal({ onClose, onSave }) {
 
   return (
     <div className="bsm-overlay" onClick={onClose}>
-      <div className="bsm-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="bsm-modal"
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="bsm__header">
           <div className="bsm__header-icon">
@@ -123,7 +142,14 @@ function BudgetSimulatorModal({ onClose, onSave }) {
             <h2>Simulador de Orçamento</h2>
             <p>Divida sua renda em categorias rapidamente</p>
           </div>
-          <button type="button" className="bsm__close" onClick={onClose}>&times;</button>
+          <button
+            type="button"
+            className="bsm__close"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
+            &times;
+          </button>
         </div>
 
         {/* Body */}

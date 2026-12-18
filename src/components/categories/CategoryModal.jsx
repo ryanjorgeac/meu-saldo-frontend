@@ -77,10 +77,13 @@ const CategoryModal = ({ onClose, category, onChange, onSave, setCategory, isEdi
                         <label>Ícone</label>
                         <div className="icon-selector">
                             {getAvailableIcons().map((iconName) => (
-                                <button 
+                                <button
                                     key={iconName}
-                                    type="button" 
+                                    type="button"
                                     className={`icon-option ${category.icon === iconName ? 'icon-option--selected' : ''}`}
+                                    title={iconName}
+                                    aria-label={iconName}
+                                    aria-pressed={category.icon === iconName}
                                     onClick={() => setCategory({...category, icon: iconName})}
                                 >
                                     <Icon icon={iconName} fontSize="22" />
@@ -100,6 +103,8 @@ const CategoryModal = ({ onClose, category, onChange, onSave, setCategory, isEdi
                                     style={{ background: color }}
                                     onClick={() => setCategory({...category, color})}
                                     title={color}
+                                    aria-label={color}
+                                    aria-pressed={category.color === color}
                                 />
                             ))}
                         </div>
