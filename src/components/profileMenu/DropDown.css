@@ -1,12 +1,14 @@
 .dropdown {
-    position: relative;
-    display: inline-block;
-  }
-  
+  position: relative;
+}
 
 .profile-icon-container {
-  width: 48px;
-  height: 48px;
+  min-width: var(--touch-target-min, 2.75rem);
+  min-height: var(--touch-target-min, 2.75rem);
+  width: var(--space-12);
+  height: var(--space-12);
+  padding: 0;
+  border: none;
   border-radius: 50%;
   background-color: rgba(138, 235, 174, 0.15);
   display: flex;
@@ -16,57 +18,54 @@
   transition: background-color 0.2s ease;
 }
 
-.profile-icon-container:hover {
-  background-color: rgba(138, 235, 174, 0.25);
+.user-icon {
+  width: 2.8125rem;
+  height: 2.8125rem;
+  border-radius: 50%;
 }
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + var(--space-2));
   right: 0;
-  min-width: 180px;
-  border-radius: 8px;
+  max-width: calc(100dvw - 2rem);
+  min-width: 11.25rem;
+  border-radius: var(--radius-md);
   background-color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  padding: 8px;
+  box-shadow: 0 var(--space-1) var(--space-3) rgba(0, 0, 0, 0.1);
+  padding: var(--space-2);
   z-index: 1000;
-  animation: fadeIn 0.2s ease;
 }
 
 .dropdown-button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+  min-width: var(--touch-target-min, 2.75rem);
+  min-height: var(--touch-target-min, 2.75rem);
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   border: none;
   background: none;
   cursor: pointer;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: #333;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.2s ease;
 }
 
-  .user-icon {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    cursor: pointer;
+.dropdown-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-icon-container:hover {
+    background-color: rgba(138, 235, 174, 0.25);
   }
-  
-  .dropdown-menu button {
-    width: 100%;
-    padding: 10px;
-    background: none;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  
-  .dropdown-menu button:hover {
+
+  .dropdown-button:hover {
     background-color: #f1f1f1;
   }
-  
+}
