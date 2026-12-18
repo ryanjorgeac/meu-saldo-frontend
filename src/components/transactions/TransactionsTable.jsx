@@ -1,6 +1,7 @@
 import React from "react";
 import { FaPencilAlt, FaTrash } from "react-icons/fa";
 import { FaArrowTrendUp, FaArrowTrendDown } from "react-icons/fa6";
+import { BREAKPOINTS, useMediaQuery } from "../../hooks/useMediaQuery";
 import CategoryChip from "./CategoryChip";
 import "./TransactionsTable.css";
 
@@ -33,7 +34,122 @@ function SortableHeader({ label, field, sortField, sortDirection, onSort }) {
   );
 }
 
+function TransactionItem({ transaction, isTabletUp, onEditTransaction, onDeleteTransaction }) {
+  const isExpense = transaction.type === "EXPENSE";
+  const description = (
+    <div className="transaction-description">
+      <span aria-hidden="true" className={`transaction-icon ${isExpense ? "expense-icon" : "income-icon"}`}>
+        {isExpense ? <FaArrowTrendDown size="0.75rem" /> : <FaArrowTrendUp size="0.75rem" />}
+      </span>
+      <div className="transaction-desc-text">
+        <span className="transaction-title">{transaction.description}</span>
+        <span className="transaction-type-label">{isExpense ? "Despesa" : "Receita"}</span>
+      </div>
+    </div>
+  );
+  const amount = (
+    <span className={isExpense ? "expense-value" : "income-value"}>
+      {isExpense ? "-" : "+"}R${transaction.amount}
+    </span>
+  );
+  const category = <CategoryChip categoryName={transaction.categoryName} color={transaction.categoryColor} />;
+  const actions = (
+    <div className="transaction-actions">
+      <button
+        type="button"
+        className="transaction-action-btn transaction-action-btn--edit"
+        onClick={() => onEditTransaction(transaction)}
+        title="Editar"
+        aria-label="Editar transação"
+      >
+        <FaPencilAlt size="0.875rem" />
+      </button>
+      <button
+        type="button"
+        className="transaction-action-btn transaction-action-btn--delete"
+        onClick={() => onDeleteTransaction(transaction)}
+        title="Excluir"
+        aria-label="Excluir transação"
+      >
+        <FaTrash size="0.875rem" />
+      </button>
+    </div>
+  );
+
+  if (!isTabletUp) {
+    return (
+      <li className="transaction-card">
+        <div className="transaction-card__summary">
+          {description}
+          {amount}
+        </div>
+        {category}
+        <div className="transaction-card__footer">
+          <span>{transaction.date.replace(/^0(?=\d de )/, "")}</span>
+          {actions}
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <tr>
+      <td>{description}</td>
+      <td>{amount}</td>
+      <td>{category}</td>
+      <td>{transaction.date}</td>
+      <td>{actions}</td>
+    </tr>
+  );
+}
+
 function TransactionsTable({ transactions, onEditTransaction, onDeleteTransaction, sortField, sortDirection, onSort }) {
+  const isTabletUp = useMediaQuery(BREAKPOINTS.sm, true);
+  const items = transactions.map((transaction) => (
+    <TransactionItem
+      key={transaction.id}
+      transaction={transaction}
+      isTabletUp={isTabletUp}
+      onEditTransaction={onEditTransaction}
+      onDeleteTransaction={onDeleteTransaction}
+    />
+  ));
+
+  if (!isTabletUp) {
+    return (
+      <>
+        <div className="transactions-mobile-sort">
+          <select
+            aria-label="Ordenar por"
+            className="transactions-mobile-sort__select"
+            value={sortField}
+            onChange={(e) => {
+              if (e.target.value !== sortField) onSort(e.target.value);
+            }}
+          >
+            <option value="date">Data</option>
+            <option value="description">Descrição</option>
+            <option value="amount">Valor</option>
+            <option value="categoryName">Categoria</option>
+          </select>
+          <button
+            type="button"
+            className="transactions-mobile-sort__dir"
+            aria-label={sortDirection === "asc" ? "Ordem crescente" : "Ordem decrescente"}
+            onClick={() => onSort(sortField)}
+          >
+            {sortDirection === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+          </button>
+        </div>
+        {items.length === 0 ? (
+          <p className="no-transactions">Nenhuma transação encontrada</p>
+        ) : (
+          <ul className="transactions-cards-list">{items}</ul>
+        )}
+      </>
+    );
+  }
+
   return (
     <table className="transactions-table">
       <thead className="transactions-table-header">
@@ -52,54 +168,7 @@ function TransactionsTable({ transactions, onEditTransaction, onDeleteTransactio
               Nenhuma transação encontrada
             </td>
           </tr>
-        ) : (
-          transactions.map((transaction) => {
-            const isExpense = transaction.type === "EXPENSE";
-
-            return (
-              <tr key={transaction.id}>
-                <td>
-                  <div className="transaction-description">
-                    <span className={`transaction-icon ${isExpense ? "expense-icon" : "income-icon"}`}>
-                      {isExpense ? <FaArrowTrendDown size={12} /> : <FaArrowTrendUp size={12} />}
-                    </span>
-                    <div className="transaction-desc-text">
-                      <span className="transaction-title">{transaction.description}</span>
-                      <span className="transaction-type-label">{isExpense ? "Despesa" : "Receita"}</span>
-                    </div>
-                  </div>
-                </td>
-                <td className={isExpense ? "expense-value" : "income-value"}>
-                  {isExpense ? "-" : "+"}R${transaction.amount}
-                </td>
-                <td>
-                  <CategoryChip categoryName={transaction.categoryName} color={transaction.categoryColor} />
-                </td>
-                <td>{transaction.date}</td>
-                <td>
-                  <div className="transaction-actions">
-                    <button
-                      className="transaction-action-btn transaction-action-btn--edit"
-                      onClick={() => onEditTransaction(transaction)}
-                      title="Editar"
-                      aria-label="Editar transação"
-                    >
-                      <FaPencilAlt size={14} />
-                    </button>
-                    <button
-                      className="transaction-action-btn transaction-action-btn--delete"
-                      onClick={() => onDeleteTransaction(transaction)}
-                      title="Excluir"
-                      aria-label="Excluir transação"
-                    >
-                      <FaTrash size={14} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })
-        )}
+        ) : items}
       </tbody>
     </table>
   );

@@ -130,6 +130,7 @@
 
 .pagination-button {
   min-height: var(--touch-target-min, 2.75rem);
+  min-width: var(--touch-target-min, 2.75rem);
   background-color: #f0f0f0;
   border: none;
   border-radius: 0.25rem;
