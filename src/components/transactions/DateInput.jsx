@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { getMonth, getYear } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { BREAKPOINTS, useMediaQuery } from "../../hooks/useMediaQuery";
 import "react-datepicker/dist/react-datepicker.css";
 import "./DateInput.css";
 
@@ -39,6 +41,7 @@ function CustomHeader({
     <div className="datepicker-header">
       <button
         type="button"
+        aria-label="Mês anterior"
         className="datepicker-nav-button"
         onClick={decreaseMonth}
         disabled={prevMonthButtonDisabled}
@@ -47,6 +50,7 @@ function CustomHeader({
       </button>
 
       <select
+        aria-label="Ano"
         className="datepicker-select"
         value={getYear(date)}
         onChange={({ target: { value } }) => changeYear(Number(value))}
@@ -59,6 +63,7 @@ function CustomHeader({
       </select>
 
       <select
+        aria-label="Mês"
         className="datepicker-select"
         value={MONTHS[getMonth(date)]}
         onChange={({ target: { value } }) => changeMonth(MONTHS.indexOf(value))}
@@ -72,6 +77,7 @@ function CustomHeader({
 
       <button
         type="button"
+        aria-label="Próximo mês"
         className="datepicker-nav-button"
         onClick={increaseMonth}
         disabled={nextMonthButtonDisabled}
@@ -92,12 +98,20 @@ function DateInput({
   maxDate,
   ...props
 }) {
+  const isMobile = !useMediaQuery(BREAKPOINTS.sm, true);
+  const { withPortal = isMobile, ...pickerProps } = props;
+  const pickerRef = useRef(null);
   const selectedDate = value ? new Date(value) : null;
 
   return (
     <DatePicker
+      ref={pickerRef}
       selected={selectedDate}
-      onChange={(date) => {
+      onChange={(date, event) => {
+        // A typed date should dismiss the overlay just like a calendar selection.
+        if (withPortal && date && event?.type === "change") {
+          pickerRef.current?.setOpen(false, true);
+        }
         onChange({
           target: {
             name,
@@ -113,8 +127,11 @@ function DateInput({
       className={`date-input ${className}`}
       minDate={minDate ? new Date(minDate) : undefined}
       maxDate={maxDate ? new Date(maxDate) : undefined}
+      strictParsing={withPortal}
+      withPortal={withPortal}
+      portalId={withPortal ? "datepicker-portal" : undefined}
       isClearable
-      {...props}
+      {...pickerProps}
     />
   );
 }

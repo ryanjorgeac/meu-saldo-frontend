@@ -15,6 +15,7 @@ import { transactionService, categoryService, commitmentService } from "../../se
 import ptBR from "date-fns/locale/pt-BR";
 import { parseMoneyInputToCents, formatMoneyInput } from "../../utils/money";
 import { useTransactionsCache } from "../../context/TransactionsContext.jsx";
+import { BREAKPOINTS, useMediaQuery } from "../../hooks/useMediaQuery";
 
 const PAGE_SIZE = 10;
 const FETCH_PAGE_SIZE = 100;
@@ -30,7 +31,9 @@ function toRangeDate(value) {
 function Transactions() {
   const { transactionsCache, setTransactionsCache } = useTransactionsCache();
   const [categories, setCategories] = useState([]);
-  const [selectedCategories, setSelectCategories] = useState([])
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const isTabletUp = useMediaQuery(BREAKPOINTS.sm, true);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [didHydrateCache, setDidHydrateCache] = useState(false);
@@ -51,6 +54,13 @@ function Transactions() {
     minValue: "",
     maxValue: "",
   });
+  const activeFiltersCount = [
+    selectedCategories.length > 0,
+    filters.startDate,
+    filters.endDate,
+    filters.minValue,
+    filters.maxValue,
+  ].filter(Boolean).length;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentTransaction, setCurrentTransaction] = useState(null);
@@ -330,6 +340,18 @@ function Transactions() {
     setCurrentPage(1);
   };
 
+  const clearAdvancedFilters = () => {
+    setSelectedCategories([]);
+    setFilters((prev) => ({
+      ...prev,
+      startDate: "",
+      endDate: "",
+      minValue: "",
+      maxValue: "",
+    }));
+    setCurrentPage(1);
+  };
+
   const handleSaveTransaction = async (formData) => {
     const isEditing = Boolean(formData.id);
 
@@ -461,67 +483,83 @@ function Transactions() {
       <div className="transactions-header">
         <h1>Histórico de Transações</h1>
         <button className="new-transaction-btn" onClick={handleNewTransaction}>
-          <FaPlus style={{ width: "11px" }} /> Nova Transação
+          <FaPlus size="0.6875rem" /> Nova Transação
         </button>
       </div>
 
       <div className="transactions-filters">
-        <div className="transaction-filter-item">
-          <SearchInput
-            value={filters.search}
-            onChange={handleFilterChange}
-            name="search"
-          />
-        </div>
+        <SearchInput value={filters.search} onChange={handleFilterChange} />
+        {!isTabletUp && (
+          <button
+            type="button"
+            className="transactions-filters-toggle"
+            aria-expanded={isFiltersOpen}
+            onClick={() => setIsFiltersOpen((open) => !open)}
+          >
+            Filtros
+            {activeFiltersCount > 0 && (
+              <span className="transactions-filters-badge" data-testid="active-filters-badge">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
+        )}
 
-        <div className="transaction-filter-item transaction-filter-item--fixed">
-          <CategorySelect
-            selectedCategories={selectedCategories}
-            onChange={setSelectCategories}
-            options={categories}
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--fixed">
-          <DateInput
-            name="startDate"
-            value={filters.startDate}
-            onChange={handleFilterChange}
-            placeholder="Data início"
-            maxDate={filters.endDate || new Date().toISOString()}
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--fixed">
-          <DateInput
-            name="endDate"
-            value={filters.endDate}
-            onChange={handleFilterChange}
-            placeholder="Data fim"
-            minDate={filters.startDate || undefined}
-            maxDate={new Date().toISOString()}
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--amount">
-          <input
-            type="text"
-            name="minValue"
-            value={filters.minValue}
-            onChange={handleAmountFilterChange}
-            placeholder="Mín. R$"
-          />
-        </div>
-
-        <div className="transaction-filter-item transaction-filter-item--amount">
-          <input
-            type="text"
-            name="maxValue"
-            value={filters.maxValue}
-            onChange={handleAmountFilterChange}
-            placeholder="Máx. R$"
-          />
-        </div>
+        {(isTabletUp || isFiltersOpen) && (
+          <div className="transactions-filters-panel">
+            <CategorySelect
+              selectedCategories={selectedCategories}
+              onChange={(selected) => {
+                setSelectedCategories(selected);
+                setCurrentPage(1);
+              }}
+              options={categories}
+            />
+            <div className="transactions-filter-pair">
+              <div>
+                <DateInput
+                  name="startDate"
+                  value={filters.startDate}
+                  onChange={handleFilterChange}
+                  placeholder="Data início"
+                  maxDate={filters.endDate}
+                />
+              </div>
+              <div>
+                <DateInput
+                  name="endDate"
+                  value={filters.endDate}
+                  onChange={handleFilterChange}
+                  placeholder="Data fim"
+                  minDate={filters.startDate}
+                />
+              </div>
+            </div>
+            <div className="transactions-filter-pair">
+              <input
+                type="text"
+                inputMode="numeric"
+                name="minValue"
+                value={filters.minValue}
+                onChange={handleAmountFilterChange}
+                placeholder="Mín. R$"
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                name="maxValue"
+                value={filters.maxValue}
+                onChange={handleAmountFilterChange}
+                placeholder="Máx. R$"
+              />
+            </div>
+            {!isTabletUp && activeFiltersCount > 0 && (
+              <button type="button" className="transactions-filters-clear" onClick={clearAdvancedFilters}>
+                Limpar filtros
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {error && <div className="error-message">{error}</div>}
