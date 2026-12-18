@@ -22,7 +22,7 @@ function newRow() {
   };
 }
 
-function safeparse(val) {
+function safeParse(val) {
   try { return parseMoneyInputToCents(val); } catch { return 0; }
 }
 
@@ -32,7 +32,7 @@ function rowToCents(row, incomeCents) {
     const pct = parseFloat(row.value.replace(',', '.')) || 0;
     return Math.round((pct / 100) * incomeCents);
   }
-  return safeparse(row.value);
+  return safeParse(row.value);
 }
 
 function BudgetSimulatorModal({ onClose, onSave }) {
@@ -41,7 +41,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
   const [openDropdown, setOpenDropdown] = useState(null);
   const pickerRefs = useRef({});
 
-  const incomeCents = incomeInput ? safeparse(incomeInput) : 0;
+  const incomeCents = incomeInput ? safeParse(incomeInput) : 0;
   const totalCents = rows.reduce((s, r) => s + rowToCents(r, incomeCents), 0);
   const remainingCents = incomeCents - totalCents;
   const totalPct = incomeCents > 0 ? (totalCents / incomeCents) * 100 : 0;
@@ -86,16 +86,22 @@ function BudgetSimulatorModal({ onClose, onSave }) {
       const rect = el?.getBoundingClientRect();
       if (!rect) return null;
 
-      const dropdownWidth = type === 'color' ? 140 : 180;
-      const dropdownHeight = 180;
-      const margin = 8;
+      const rootRem =
+        (typeof window !== 'undefined' &&
+          typeof window.getComputedStyle === 'function' &&
+          parseFloat(window.getComputedStyle(document.documentElement).fontSize)) ||
+        16;
+      const dropdownWidth = (type === 'color' ? 8.75 : 11.25) * rootRem;
+      const dropdownHeight = 11.25 * rootRem;
+      const margin = 0.5 * rootRem;
+      const gap = 0.375 * rootRem;
       const left = Math.max(
         margin,
         Math.min(rect.left, window.innerWidth - dropdownWidth - margin)
       );
       const top = Math.max(
         margin,
-        Math.min(rect.bottom + 6, window.innerHeight - dropdownHeight - margin)
+        Math.min(rect.bottom + gap, window.innerHeight - dropdownHeight - margin)
       );
 
       return { rowId, type, top, left };
@@ -136,7 +142,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
         {/* Header */}
         <div className="bsm__header">
           <div className="bsm__header-icon">
-            <FaMoneyBillWave size={18} />
+            <FaMoneyBillWave size="1.125rem" />
           </div>
           <div className="bsm__header-text">
             <h2>Simulador de Orçamento</h2>
@@ -174,7 +180,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
           <div className="bsm__section-header">
             <h3>Suas Categorias</h3>
             <button type="button" className="bsm__add-link" onClick={handleAddRow}>
-              <FaPlus size={10} /> Adicionar
+              <FaPlus size="0.625rem" /> Adicionar
             </button>
           </div>
 
@@ -226,7 +232,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
                     onClick={(e) => { e.stopPropagation(); toggleDropdown(row.id, 'icon'); }}
                     title="Selecionar ícone"
                   >
-                    <Icon icon={row.icon} fontSize="14" />
+                    <Icon icon={row.icon} fontSize="0.875rem" />
                   </button>
                   {openDropdown?.rowId === row.id && openDropdown?.type === 'icon' && createPortal(
                     <div
@@ -242,7 +248,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
                           onClick={() => handleIconSelect(row.id, k)}
                           title={k}
                         >
-                          <Icon icon={k} fontSize="13" />
+                          <Icon icon={k} fontSize="0.8125rem" />
                         </button>
                       ))}
                     </div>,
@@ -299,7 +305,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
                     onClick={() => handleRemoveRow(row.id)}
                     title="Remover"
                   >
-                    <FaTrash size={12} />
+                    <FaTrash size="0.75rem" />
                   </button>
                 </div>
               );
@@ -336,7 +342,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
             Cancelar
           </button>
           <button type="button" className="bsm__btn-save" onClick={handleSubmit} disabled={!canSave}>
-            <FaCheck size={12} /> Criar {namedRows} Categoria{namedRows !== 1 ? 's' : ''}
+            <FaCheck size="0.75rem" /> Criar {namedRows} Categoria{namedRows !== 1 ? 's' : ''}
           </button>
         </div>
       </div>

@@ -74,8 +74,9 @@
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
   .simulator-btn {
     gap: 0;
+    padding: 0;
     max-width: var(--touch-target-min, 2.75rem);
-    transition: max-width 0.3s ease, gap 0.3s ease, border-color 0.2s ease, background 0.2s ease;
+    transition: max-width 0.3s ease, gap 0.3s ease, padding 0.3s ease, border-color 0.2s ease, background 0.2s ease;
   }
 
   .simulator-btn__text {
@@ -87,6 +88,7 @@
 
   .simulator-btn:is(:hover, :focus-visible) {
     gap: 0.5rem;
+    padding: 0 0.8125rem;
     max-width: 10rem;
     border-color: var(--yellow-400);
     background: #fffde7;

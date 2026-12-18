@@ -35,13 +35,6 @@
   overflow-y: auto;
 }
 
-/* Transaction and commitment actions are inside the scrollable form. */
-.modal-content .modal-body > :is(.transaction-modal-actions, .commitment-modal-actions) {
-  position: sticky;
-  bottom: 0;
-  background-color: white;
-}
-
 .modal-close-btn {
   position: absolute;
   top: 0.625rem;

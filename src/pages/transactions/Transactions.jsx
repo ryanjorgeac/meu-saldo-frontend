@@ -491,6 +491,7 @@ function Transactions() {
     setLoggingCommitmentId(id);
     try {
       await commitmentService.logCommitment(id);
+      setTransactionsCache({ items: [], fetchedAt: null });
       await fetchTransactions({ force: true });
       setToast({ message: 'Transação lançada com sucesso!', type: 'success' });
     } catch (err) {
@@ -498,7 +499,7 @@ function Transactions() {
     } finally {
       setLoggingCommitmentId(null);
     }
-  }, [fetchTransactions]);
+  }, [fetchTransactions, setTransactionsCache]);
 
   const sidebarProps = {
     commitments,

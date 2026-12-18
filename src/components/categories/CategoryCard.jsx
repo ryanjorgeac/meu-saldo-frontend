@@ -126,7 +126,7 @@ const CategoryCard = ({
         <div
           className="category-card__progress"
           role="progressbar"
-          aria-label={`Orçamento gasto em ${name}`}
+          aria-label={`Consumo do orçamento de ${name}`}
           aria-valuenow={Math.round(progressPercentage)}
           aria-valuemin={0}
           aria-valuemax={100}

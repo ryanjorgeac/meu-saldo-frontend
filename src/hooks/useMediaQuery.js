@@ -4,8 +4,6 @@ export const BREAKPOINTS = {
   sm: "(min-width: 40rem)",
   lg: "(min-width: 64rem)",
   xl: "(min-width: 80rem)",
-  belowSm: "(max-width: 39.99rem)",
-  belowLg: "(max-width: 63.99rem)",
 };
 
 function getMediaQueryList(query) {

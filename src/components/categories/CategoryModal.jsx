@@ -86,7 +86,7 @@ const CategoryModal = ({ onClose, category, onChange, onSave, setCategory, isEdi
                                     aria-pressed={category.icon === iconName}
                                     onClick={() => setCategory({...category, icon: iconName})}
                                 >
-                                    <Icon icon={iconName} fontSize="22" />
+                                    <Icon icon={iconName} fontSize="1.375rem" />
                                 </button>
                             ))}
                         </div>
