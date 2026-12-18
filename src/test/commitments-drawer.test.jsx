@@ -99,7 +99,6 @@ const renderTransactions = async () => {
   await waitFor(() => expect(serviceMocks.mockGetCommitments).toHaveBeenCalled())
 }
 
-const getTrigger = () => screen.getByRole('button', { name: /compromissos fixos/i })
 const queryDrawer = () => screen.queryByRole('dialog', { name: /compromissos fixos/i })
 
 // A commitment item counts as "hidden" when it is either not rendered or not visible.

@@ -67,7 +67,7 @@ function BudgetSimulatorModal({ onClose, onSave }) {
 
   const handleValueChange = (id, raw, mode) => {
     if (mode === 'percent') {
-      const cleaned = raw.replace(/[^\d,\.]/g, '').slice(0, 6);
+      const cleaned = raw.replace(/[^\d,.]/g, '').slice(0, 6);
       setField(id, 'value', cleaned);
     } else {
       setField(id, 'value', formatMoneyInput(raw));

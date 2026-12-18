@@ -38,14 +38,6 @@ function Transactions() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [didHydrateCache, setDidHydrateCache] = useState(false);
-  const [pagination, setPagination] = useState({
-    total: 0,
-    page: 1,
-    limit: PAGE_SIZE,
-    totalPages: 1,
-    hasNextPage: false,
-    hasPreviousPage: false
-  });
 
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
@@ -286,25 +278,26 @@ function Transactions() {
     });
   }, [filters.endDate, filters.maxValue, filters.minValue, filters.search, filters.startDate, selectedCategories, transactionsCache.items]);
 
-  useEffect(() => {
+  const pagination = useMemo(() => {
     const total = filteredTransactions.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const safePage = Math.min(currentPage, totalPages);
 
-    if (safePage !== currentPage) {
-      setCurrentPage(safePage);
-      return;
-    }
-
-    setPagination({
+    return {
       total,
       page: safePage,
       limit: PAGE_SIZE,
       totalPages,
       hasNextPage: safePage < totalPages,
       hasPreviousPage: safePage > 1,
-    });
+    };
   }, [currentPage, filteredTransactions.length]);
+
+  useEffect(() => {
+    if (pagination.page !== currentPage) {
+      setCurrentPage(pagination.page);
+    }
+  }, [currentPage, pagination.page]);
 
   const handleSort = (field) => {
     if (sortField === field) {
